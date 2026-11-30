@@ -134,50 +134,26 @@
                 }
             },
             "radiologyFinding": {
-                "translationKey": "DASHBOARD_TITLE_RADIOLOGY_FINDING_KEY",
-                "type": "observation",
-                "isObservation": true,
+                "type": "custom",
                 "displayOrder": 11,
-                "dashboardConfig": {
-                    "conceptNames": [
-                        "Radiology Finding"
-                    ],
-                    "displayNameType": "FSN",
-                    "showDetailsButton": true,
-                    "numberOfVisits": 5
-                },
-                "expandedViewConfig": {
-                    "conceptNames": [
-                        "Radiology Finding"
-                    ],
-                    "displayNameType": "FSN",
-                    "showDetailsButton": true,
-                    "numberOfVisits": 10
-                },
-                "hideEmptyDisplayControl": true
+                "translationKey": "DASHBOARD_TITLE_RADIOLOGY_FINDING_KEY",
+                "config": {
+                    "title": "DASHBOARD_TITLE_RADIOLOGY_FINDING_KEY",
+                    "conceptName": "Radiology Finding",
+                    "numberOfVisits": 10,
+                    "template": "<text-findings-dashboard section='config' patient='patient'></text-findings-dashboard>"
+                }
             },
             "ecgFinding": {
-                "translationKey": "DASHBOARD_TITLE_ECG_FINDING_KEY",
-                "type": "observation",
-                "isObservation": true,
+                "type": "custom",
                 "displayOrder": 11,
-                "dashboardConfig": {
-                    "conceptNames": [
-                        "ECG Finding"
-                    ],
-                    "displayNameType": "FSN",
-                    "showDetailsButton": true,
-                    "numberOfVisits": 5
-                },
-                "expandedViewConfig": {
-                    "conceptNames": [
-                        "ECG Finding"
-                    ],
-                    "displayNameType": "FSN",
-                    "showDetailsButton": true,
-                    "numberOfVisits": 10
-                },
-                "hideEmptyDisplayControl": true
+                "translationKey": "DASHBOARD_TITLE_ECG_FINDING_KEY",
+                "config": {
+                    "title": "DASHBOARD_TITLE_ECG_FINDING_KEY",
+                    "conceptName": "ECG Finding",
+                    "numberOfVisits": 10,
+                    "template": "<text-findings-dashboard section='config' patient='patient'></text-findings-dashboard>"
+                }
             },
             "labOrdersDisplayControl": {
                 "translationKey": "DASHBOARD_TITLE_LAB_ORDERS_DISPLAY_CONTROL_KEY",

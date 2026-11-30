@@ -349,6 +349,74 @@ angular.module('bahmni.common.displaycontrol.custom')
             },
             template: '<ng-include src="contentUrl"/>'
         };
+    }]).directive('textFindingsDashboard', ['$http', 'appService', 'spinner', function ($http, appService, spinner) {
+        // Lists text findings (concept from section.conceptName, e.g. "Radiology Finding" or "ECG Finding",
+        // written by scripts/pacs_injection/openmrs_report.py) in the same style as videoFindingsDashboard:
+        // "<date> – <examination>", expandable to order number + finding text.
+        // The first line of the text is "Angiogram (ORD-123)", the obs comment is "Order ORD-123".
+        var link = function ($scope) {
+            $scope.contentUrl = appService.configBaseUrl() + "/customDisplayControl/views/textFindingsDashboard.html";
+            $scope.entries = [];
+            var conceptName = ($scope.section && $scope.section.conceptName) || "Radiology Finding";
+
+            var examNameFromText = function (text, orderNumber) {
+                var firstLine = (text || "").split("\n")[0].trim();
+                var suffix = orderNumber ? " (" + orderNumber + ")" : null;
+                if (suffix && firstLine.slice(-suffix.length) === suffix) {
+                    return firstLine.slice(0, -suffix.length).trim();
+                }
+                return firstLine === orderNumber ? "" : firstLine;
+            };
+
+            var buildEntries = function (observations) {
+                return observations.filter(function (obs) {
+                    return (obs.concept || {}).name === conceptName && obs.value;
+                }).map(function (obs) {
+                    var match = /^Order (\S+)/.exec(obs.comment || "");
+                    var entry = {
+                        uuid: obs.uuid,
+                        dateTime: obs.encounterDateTime || obs.observationDateTime,
+                        provider: ((obs.providers || [])[0] || {}).name || "",
+                        orderNumber: match ? match[1] : "",
+                        text: obs.value,
+                        expanded: false
+                    };
+                    entry.examName = examNameFromText(entry.text, entry.orderNumber);
+                    entry.dateLabel = entry.dateTime ? moment(entry.dateTime).format("DD MMM YYYY h:mm a") : "";
+                    entry.label = entry.examName ? entry.dateLabel + " – " + entry.examName : entry.dateLabel;
+                    return entry;
+                }).sort(function (a, b) {
+                    return moment(b.dateTime).valueOf() - moment(a.dateTime).valueOf();
+                });
+            };
+
+            $scope.toggle = function (entry) {
+                entry.expanded = !entry.expanded;
+            };
+
+            var params = {
+                patientUuid: $scope.patient.uuid,
+                concept: [conceptName],
+                numberOfVisits: ($scope.section && $scope.section.numberOfVisits) || 10
+            };
+            spinner.forPromise($http.get('/openmrs/ws/rest/v1/bahmnicore/observations', {
+                params: params,
+                withCredentials: true
+            }).then(function (response) {
+                $scope.entries = buildEntries(response.data || []);
+            }, function () {
+                $scope.loadError = true;
+            }));
+        };
+        return {
+            restrict: 'E',
+            link: link,
+            scope: {
+                patient: "=",
+                section: "="
+            },
+            template: '<ng-include src="contentUrl"/>'
+        };
     }]);
 
 if (!window.kasHooked) {
