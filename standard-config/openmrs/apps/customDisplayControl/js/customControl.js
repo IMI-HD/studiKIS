@@ -369,8 +369,10 @@ angular.module('bahmni.common.displaycontrol.custom')
             };
 
             var buildEntries = function (observations) {
+                // The server already filters by concept. Do not compare obs.concept.name here:
+                // it is the name in the user's locale (e.g. "Radiologischer Befund" in German).
                 return observations.filter(function (obs) {
-                    return (obs.concept || {}).name === conceptName && obs.value;
+                    return !obs.voided && obs.value;
                 }).map(function (obs) {
                     var match = /^Order (\S+)/.exec(obs.comment || "");
                     var entry = {
