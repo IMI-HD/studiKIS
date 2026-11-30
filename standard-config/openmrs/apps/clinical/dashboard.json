@@ -555,5 +555,118 @@
                 }
             }
         }
+    },
+    "intensiv": {
+        "translationKey": "Intensiv",
+        "maxRecentlyViewedPatients": 10,
+        "sections": {
+            "diagnosis": {
+                "translationKey": "DASHBOARD_TITLE_DIAGNOSIS_KEY",
+                "type": "diagnosis",
+                "showCertainty": true,
+                "showOrder": true,
+                "showDetailsButton": true,
+                "displayOrder": 1,
+                "hideEmptyDisplayControl": true
+            },
+            "icuFlowSheet": {
+                "type": "flowSheet",
+                "title": "Intensiv-Verlauf",
+                "displayOrder": 2,
+                "hideEmptyDisplayControl": true,
+                "dashboardConfig": {
+                    "latestCount": "12",
+                    "groupBy": "obstime",
+                    "obsConcepts": [
+                        "Pulse",
+                        "Mean Arterial Pressure",
+                        "Respiratory rate",
+                        "Arterial blood oxygen saturation (pulse oximeter)",
+                        "Temperature",
+                        "Glasgow coma scale",
+                        "Urine output (cc)",
+                        "Norepinephrine infusion rate (mcg/kg/min)",
+                        "Insulin infusion rate (units/h)",
+                        "Sodium chloride 0.9% infusion rate (ml/h)"
+                    ]
+                },
+                "allFlowSheetDetails": {
+                    "latestCount": "72",
+                    "groupBy": "obstime",
+                    "obsConcepts": [
+                        "Pulse",
+                        "Mean Arterial Pressure",
+                        "Respiratory rate",
+                        "Arterial blood oxygen saturation (pulse oximeter)",
+                        "Temperature",
+                        "Glasgow coma scale",
+                        "Urine output (cc)",
+                        "Norepinephrine infusion rate (mcg/kg/min)",
+                        "Insulin infusion rate (units/h)",
+                        "Sodium chloride 0.9% infusion rate (ml/h)"
+                    ]
+                }
+            },
+            "labFlowSheet": {
+                "type": "flowSheet",
+                "title": "Labor-Verlauf",
+                "displayOrder": 3,
+                "hideEmptyDisplayControl": true,
+                "dashboardConfig": {
+                    "latestCount": "12",
+                    "groupBy": "obstime",
+                    "obsConcepts": [
+                        "Serum glucose",
+                        "pH",
+                        "Arterial blood lactate (moles/volume)",
+                        "Serum creatinine (umol/L)",
+                        "Kalium (S)",
+                        "Natrium (S)",
+                        "Serum carbon dioxide",
+                        "Anion gap (moles/vol)"
+                    ]
+                },
+                "allFlowSheetDetails": {
+                    "latestCount": "72",
+                    "groupBy": "obstime",
+                    "obsConcepts": [
+                        "Serum glucose",
+                        "pH",
+                        "Arterial blood lactate (moles/volume)",
+                        "Serum creatinine (umol/L)",
+                        "Kalium (S)",
+                        "Natrium (S)",
+                        "Serum carbon dioxide",
+                        "Anion gap (moles/vol)"
+                    ]
+                }
+            },
+            "hrGraph": {
+                "type": "observationGraph",
+                "translationKey": "Herzfrequenz",
+                "displayOrder": 4,
+                "hideEmptyDisplayControl": true,
+                "config": {
+                    "yAxisConcepts": [
+                        "Pulse"
+                    ],
+                    "xAxisConcept": "observationDateTime",
+                    "numberOfVisits": 1
+                }
+            },
+            "mapGraph": {
+                "type": "observationGraph",
+                "translationKey": "Mittlerer arterieller Druck",
+                "displayOrder": 5,
+                "hideEmptyDisplayControl": true,
+                "config": {
+                    "yAxisConcepts": [
+                        "Mean Arterial Pressure"
+                    ],
+                    "xAxisConcept": "observationDateTime",
+                    "numberOfVisits": 1
+                }
+            }
+        }
     }
 }
