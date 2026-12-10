@@ -587,7 +587,9 @@
                         "Urine output (cc)",
                         "Norepinephrine infusion rate (mcg/kg/min)",
                         "Insulin infusion rate (units/h)",
-                        "Sodium chloride 0.9% infusion rate (ml/h)"
+                        "Sodium chloride 0.9% infusion rate (ml/h)",
+                        "Furosemide infusion rate (mg/h)",
+                        "Furosemide bolus dose (mg)"
                     ]
                 },
                 "allFlowSheetDetails": {
@@ -603,7 +605,9 @@
                         "Urine output (cc)",
                         "Norepinephrine infusion rate (mcg/kg/min)",
                         "Insulin infusion rate (units/h)",
-                        "Sodium chloride 0.9% infusion rate (ml/h)"
+                        "Sodium chloride 0.9% infusion rate (ml/h)",
+                        "Furosemide infusion rate (mg/h)",
+                        "Furosemide bolus dose (mg)"
                     ]
                 }
             },
@@ -623,7 +627,10 @@
                         "Kalium (S)",
                         "Natrium (S)",
                         "Serum carbon dioxide",
-                        "Anion gap (moles/vol)"
+                        "Anion gap (moles/vol)",
+                        "Harnstoff-N (S)",
+                        "Leukozyten",
+                        "Thrombozyten"
                     ]
                 },
                 "allFlowSheetDetails": {
@@ -637,7 +644,10 @@
                         "Kalium (S)",
                         "Natrium (S)",
                         "Serum carbon dioxide",
-                        "Anion gap (moles/vol)"
+                        "Anion gap (moles/vol)",
+                        "Harnstoff-N (S)",
+                        "Leukozyten",
+                        "Thrombozyten"
                     ]
                 }
             },
