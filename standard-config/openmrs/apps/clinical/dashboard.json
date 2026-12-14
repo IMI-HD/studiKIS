@@ -34,7 +34,7 @@
             },
             "videoFindings": {
                 "type": "custom",
-                "displayOrder": 17,
+                "displayOrder": 11,
                 "translationKey": "DASHBOARD_TITLE_RADIOLOGY_FINDING_KEY",
                 "config": {
                     "title": "DASHBOARD_TITLE_RADIOLOGY_FINDING_KEY",
