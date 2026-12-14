@@ -247,15 +247,19 @@ angular.module('bahmni.common.displaycontrol.custom')
             },
             template: '<ng-include src="contentUrl"/>'
         };
-    }]).directive('videoFindingsDashboard', ['$http', 'appService', 'spinner', function ($http, appService, spinner) {
-        // Lists the entries of form "Video Befund" (written by scripts/pacs_injection/openmrs_report.py)
-        // like the "Observation Forms" control, but labelled "<date> - <examination>", e.g.
-        // "17 Nov 2026 10:44 am - Angiogram". The examination name is the first line of the
-        // "Comments" obs ("Angiogram (ORD-123)"). There is one MP4 obs per video (formFieldPath
-        // ".../4-0", ".../4-1", ...) with the comment "Order ORD-123: <title>" (older entries: "Order ORD-123").
+    }]).directive('videoFindingsDashboard', ['$http', '$q', 'appService', 'spinner', function ($http, $q, appService, spinner) {
+        // Lists all radiology findings (written by scripts/pacs_injection/openmrs_report.py), with or
+        // without videos, labelled "<date> - <examination>", e.g. "17 Nov 2026 10:44 am - Angiogram".
+        // - Every finding is a "Radiology Finding" obs (comment "Order ORD-123", first text line
+        //   "Angiogram (ORD-123)").
+        // - Findings with videos also have the form "Video Befund" in the same encounter: one MP4 obs per
+        //   video (formFieldPath ".../4-0", ".../4-1", ...) with the comment "Order ORD-123: <title>"
+        //   (older entries: "Order ORD-123") and the finding text in "Comments".
+        // Entries are grouped by encounter, so a finding with videos is listed once.
         var FORM_NAME = "Video Befund";
         var VIDEO_CONCEPT = "MP4";
         var TEXT_CONCEPT = "Comments";
+        var REPORT_CONCEPT = "Radiology Finding";
         var DOCUMENT_BASE_URL = "/document_images/";
 
         var link = function ($scope) {
@@ -279,16 +283,31 @@ angular.module('bahmni.common.displaycontrol.custom')
                 return firstLine === orderNumber ? "" : firstLine;
             };
 
-            var buildEntries = function (observations) {
+            var buildEntries = function (videoFormObservations, reportObservations) {
                 var byEncounter = {};
-                observations.filter(isVideoFormObs).forEach(function (obs) {
-                    var entry = byEncounter[obs.encounterUuid] = byEncounter[obs.encounterUuid] || {
+                var entryFor = function (obs) {
+                    return byEncounter[obs.encounterUuid] = byEncounter[obs.encounterUuid] || {
                         encounterUuid: obs.encounterUuid,
                         dateTime: obs.encounterDateTime || obs.observationDateTime,
                         provider: ((obs.providers || [])[0] || {}).name || "",
                         videos: [],
                         expanded: false
                     };
+                };
+                // Text findings: fetched separately, so the server's concept filter applies. The concept
+                // name in the response is in the user's locale ("Radiologischer Befund") - don't compare it.
+                reportObservations.filter(function (obs) {
+                    return !obs.voided && obs.value;
+                }).forEach(function (obs) {
+                    var entry = entryFor(obs);
+                    var match = /^Order (\S+)/.exec(obs.comment || "");
+                    if (match && !entry.orderNumber) {
+                        entry.orderNumber = match[1];
+                    }
+                    entry.reportText = obs.value;
+                });
+                videoFormObservations.filter(isVideoFormObs).forEach(function (obs) {
+                    var entry = entryFor(obs);
                     var conceptName = (obs.concept || {}).name;
                     if (conceptName === VIDEO_CONCEPT) {
                         var match = /^Order ([^:]+?)(?::\s*(.*))?$/.exec(obs.comment || "");
@@ -313,6 +332,7 @@ angular.module('bahmni.common.displaycontrol.custom')
                     entry.videos.sort(function (a, b) {
                         return a.index - b.index;
                     });
+                    entry.text = entry.text || entry.reportText || "";
                     entry.examName = examNameFromText(entry.text, entry.orderNumber);
                     entry.dateLabel = entry.dateTime ? moment(entry.dateTime).format("DD MMM YYYY h:mm a") : "";
                     entry.label = entry.examName ? entry.dateLabel + " – " + entry.examName : entry.dateLabel;
@@ -326,16 +346,21 @@ angular.module('bahmni.common.displaycontrol.custom')
                 entry.expanded = !entry.expanded;
             };
 
-            var params = {
-                patientUuid: $scope.patient.uuid,
-                concept: [VIDEO_CONCEPT, TEXT_CONCEPT],
-                numberOfVisits: ($scope.section && $scope.section.numberOfVisits) || 10
+            var fetchObservations = function (concepts) {
+                return $http.get('/openmrs/ws/rest/v1/bahmnicore/observations', {
+                    params: {
+                        patientUuid: $scope.patient.uuid,
+                        concept: concepts,
+                        numberOfVisits: ($scope.section && $scope.section.numberOfVisits) || 10
+                    },
+                    withCredentials: true
+                });
             };
-            spinner.forPromise($http.get('/openmrs/ws/rest/v1/bahmnicore/observations', {
-                params: params,
-                withCredentials: true
-            }).then(function (response) {
-                $scope.entries = buildEntries(response.data || []);
+            spinner.forPromise($q.all([
+                fetchObservations([VIDEO_CONCEPT, TEXT_CONCEPT]),
+                fetchObservations([REPORT_CONCEPT])
+            ]).then(function (responses) {
+                $scope.entries = buildEntries(responses[0].data || [], responses[1].data || []);
             }, function () {
                 $scope.loadError = true;
             }));
